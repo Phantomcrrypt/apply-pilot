@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApplyPilot — Job Application Autofill & Tracker</title>
+  <meta name="description" content="Manage your applicant profile, resume, AI answer templates, and tracked job applications for the ApplyPilot Chrome extension." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">AP</div>
+        <div class="brand-text">
+          <strong>ApplyPilot</strong>
+          <span>Autofill &amp; Apply Console</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Dashboard navigation">
+        <button class="nav-btn active" data-view="applications" id="nav-applications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/></svg>
+          Applications
+        </button>
+        <button class="nav-btn" data-view="profile" id="nav-profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>
+          Profile &amp; Q&amp;A
+        </button>
+        <button class="nav-btn" data-view="resume" id="nav-resume">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+          Resume File
+        </button>
+        <button class="nav-btn" data-view="automation" id="nav-automation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/><circle cx="12" cy="12" r="3"/></svg>
+          Automation &amp; AI
+        </button>
+        <button class="nav-btn" data-view="setup" id="nav-setup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          Extension Setup
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-row">
+          <span class="status-dot" id="server-dot"></span>
+          <span id="server-status-label">Local API Connected</span>
+        </div>
+        <p>Test autofill &amp; multi-step advance on the built-in practice portal.</p>
+        <a href="/demo.html" target="_blank" class="btn btn-secondary btn-sm" style="width: 100%">
+          Open Demo Form &nearr;
+        </a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- VIEW 1: APPLICATIONS -->
+      <section class="view active" id="view-applications">
+        <div class="page-header">
+          <div>
+            <h1>Applications</h1>
+            <p>Jobs filled and submitted through the ApplyPilot extension or added manually.</p>
+          </div>
+          <div class="actions-row">
+            <button class="btn btn-primary" id="btn-new-app">+ Log Application</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Tracked</div>
+            <div class="stat-value" id="stat-total">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Applied</div>
+            <div class="stat-value" id="stat-applied">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Interviews</div>
+            <div class="stat-value" id="stat-interview">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Paused / Review</div>
+            <div class="stat-value" id="stat-paused">0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <div class="toolbar-filters">
+              <input type="text" id="filter-search" placeholder="Search company or role..." />
+              <select id="filter-status">
+                <option value="">All statuses</option>
+                <option value="Applied">Applied</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Paused">Paused</option>
+                <option value="Interview">Interview</option>
+                <option value="Offer">Offer</option>
+                <option value="Rejected">Rejected</option>
+              </select>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="btn-refresh-apps">Refresh</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Role &amp; Company</th>
+                  <th>Platform</th>
+                  <th>Status</th>
+                  <th>Fields Filled</th>
+                  <th>Date</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="applications-tbody">
+                <tr>
+                  <td colspan="6" class="empty-state">No applications logged yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: PROFILE & Q&A -->
+      <section class="view" id="view-profile">
+        <div class="page-header">
+          <div>
+            <h1>Applicant Profile &amp; Q&amp;A Bank</h1>
+            <p>This data syncs directly to the Chrome extension for autofilling forms on Indeed, FlexJobs, Greenhouse, Lever, and more.</p>
+          </div>
+          <div class="actions-row">
+            <button class="btn btn-secondary" id="btn-fill-sample">Load Sample Profile</button>
+            <button class="btn btn-primary" id="btn-save-profile">Save Profile</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Personal Details</h2>
+          </div>
+          <div class="form-grid three-col">
+            <div class="field"><label for="p-firstName">First Name</label><input type="text" id="p-firstName" /></div>
+            <div class="field"><label for="p-lastName">Last Name</label><input type="text" id="p-lastName" /></div>
+            <div class="field"><label for="p-email">Email</label><input type="email" id="p-email" /></div>
+            <div class="field"><label for="p-phone">Phone</label><input type="tel" id="p-phone" /></div>
+            <div class="field"><label for="p-city">City</label><input type="text" id="p-city" /></div>
+            <div class="field"><label for="p-state">State / Region</label><input type="text" id="p-state" /></div>
+            <div class="field"><label for="p-postalCode">Postal / ZIP Code</label><input type="text" id="p-postalCode" /></div>
+            <div class="field"><label for="p-country">Country</label><input type="text" id="p-country" /></div>
+            <div class="field"><label for="p-location">Display Location</label><input type="text" id="p-location" placeholder="e.g. Lagos, Nigeria (Remote)" /></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Links &amp; Professional Summary</h2>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label for="p-linkedin">LinkedIn URL</label><input type="url" id="p-linkedin" placeholder="https://linkedin.com/in/..." /></div>
+            <div class="field"><label for="p-github">GitHub URL</label><input type="url" id="p-github" placeholder="https://github.com/..." /></div>
+            <div class="field"><label for="p-portfolio">Portfolio / Website</label><input type="url" id="p-portfolio" placeholder="https://..." /></div>
+            <div class="field"><label for="p-currentTitle">Current / Target Title</label><input type="text" id="p-currentTitle" /></div>
+            <div class="field"><label for="p-currentCompany">Current / Most Recent Company</label><input type="text" id="p-currentCompany" /></div>
+            <div class="field"><label for="p-yearsOfExperience">Years of Experience</label><input type="text" id="p-yearsOfExperience" placeholder="e.g. 5" /></div>
+            <div class="field"><label for="p-desiredSalary">Desired Salary / Rate</label><input type="text" id="p-desiredSalary" placeholder="e.g. $95,000 / year" /></div>
+            <div class="field"><label for="p-noticePeriod">Notice Period / Availability</label><input type="text" id="p-noticePeriod" placeholder="e.g. 2 weeks" /></div>
+            <div class="field full"><label for="p-skills">Skills (comma-separated)</label><input type="text" id="p-skills" placeholder="JavaScript, TypeScript, React, Node.js, Python, SQL" /></div>
+            <div class="field full"><label for="p-summary">Professional Summary (used by AI for open-ended questions)</label><textarea id="p-summary" placeholder="Brief overview of your background, key achievements, and target roles..."></textarea></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Work Authorization &amp; Logistics</h2>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="p-authorizedToWork">Legally authorized to work?</label>
+              <select id="p-authorizedToWork">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="p-requiresSponsorship">Will you require visa sponsorship?</label>
+              <select id="p-requiresSponsorship">
+                <option value="No">No</option>
+                <option value="Yes">Yes</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="p-willingToRelocate">Willing to relocate?</label>
+              <select id="p-willingToRelocate">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="p-remotePreference">Work Arrangement Preference</label>
+              <select id="p-remotePreference">
+                <option value="Remote">Remote</option>
+                <option value="Hybrid">Hybrid</option>
+                <option value="On-site">On-site</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Work Experience</h2>
+              <p class="card-subtitle">Used for work history fields and AI context.</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="btn-add-exp">+ Add Role</button>
+          </div>
+          <div class="item-list" id="experience-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Reusable Q&amp;A Bank</h2>
+              <p class="card-subtitle">Matched locally before calling AI — instant and free.</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="btn-add-qa">+ Add Q&amp;A</button>
+          </div>
+          <div class="item-list" id="qa-list"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: RESUME -->
+      <section class="view" id="view-resume">
+        <div class="page-header">
+          <div>
+            <h1>Resume File</h1>
+            <p>Upload your PDF or DOCX resume once. The extension automatically attaches it to resume upload inputs.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="dropzone" id="resume-dropzone">
+            <strong>Click to choose a resume file</strong> or drag &amp; drop here
+            <p class="card-subtitle">Supports PDF, DOC, DOCX up to 10 MB. Stored locally in <span class="mono">server/data/db.json</span>.</p>
+            <input type="file" id="resume-input" accept=".pdf,.doc,.docx" hidden />
+          </div>
+          <div id="resume-status"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: AUTOMATION & AI -->
+      <section class="view" id="view-automation">
+        <div class="page-header">
+          <div>
+            <h1>Automation &amp; AI Settings</h1>
+            <p>Control multi-step auto-advance behavior, safety pauses, and optional LLM answers for custom questions.</p>
+          </div>
+          <button class="btn btn-primary" id="btn-save-settings">Save Settings</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Multi-Step Automation &amp; Safety Guardrails</h2>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <strong>Auto-advance multi-step forms</strong>
+              <span>Automatically click "Continue" / "Next" after filling all required fields on the current step.</span>
+            </div>
+            <label class="switch"><input type="checkbox" id="s-autoAdvance" /><span class="slider"></span></label>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <strong>Pause before final Submit</strong>
+              <span>Stop on the final review/submit step so you can verify everything before submitting.</span>
+            </div>
+            <label class="switch"><input type="checkbox" id="s-pauseBeforeFinalSubmit" /><span class="slider"></span></label>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <strong>Pause on unknown required fields</strong>
+              <span>If a required field cannot be matched locally or via AI, highlight it and pause for your input.</span>
+            </div>
+            <label class="switch"><input type="checkbox" id="s-pauseOnUnknownField" /><span class="slider"></span></label>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <strong>Always pause on CAPTCHA / bot checks</strong>
+              <span>Detects reCAPTCHA, hCaptcha, and Cloudflare Turnstile and waits for you to complete them manually.</span>
+            </div>
+            <label class="switch"><input type="checkbox" id="s-pauseOnCaptcha" /><span class="slider"></span></label>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <strong>Auto-log filled applications to tracker</strong>
+              <span>Automatically record the role, company, and platform in your Applications table.</span>
+            </div>
+            <label class="switch"><input type="checkbox" id="s-autoLogApplications" /><span class="slider"></span></label>
+          </div>
+
+          <div class="form-grid" style="margin-top: 16px;">
+            <div class="field">
+              <label for="s-stepDelayMs">Delay before advancing step (ms)</label>
+              <input type="number" id="s-stepDelayMs" min="300" max="10000" step="100" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Optional AI Assistant (Open-Ended Questions)</h2>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="s-ai-provider">AI Provider</label>
+              <select id="s-ai-provider">
+                <option value="none">None (Local Profile &amp; Q&amp;A Bank Only)</option>
+                <option value="gemini">Google Gemini API</option>
+                <option value="openai">OpenAI API</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="s-ai-model">Model Name</label>
+              <input type="text" id="s-ai-model" placeholder="gemini-2.5-flash or gpt-4o-mini" />
+            </div>
+            <div class="field full">
+              <label for="s-ai-apiKey">API Key (stored locally on your machine only)</label>
+              <input type="password" id="s-ai-apiKey" placeholder="Paste your Gemini or OpenAI API key..." />
+            </div>
+            <div class="field">
+              <label for="s-ai-tone">Writing Tone</label>
+              <input type="text" id="s-ai-tone" />
+            </div>
+            <div class="field">
+              <label for="s-ai-maxWords">Max Words per Answer</label>
+              <input type="number" id="s-ai-maxWords" min="20" max="400" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Test Answer Playground</h2>
+              <p class="card-subtitle">Preview how ApplyPilot answers a screening or custom question using your profile &amp; AI settings.</p>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="test-question">Sample Application Question</label>
+              <input type="text" id="test-question" value="Why are you interested in this role and how does your experience fit?" />
+            </div>
+            <div class="field">
+              <label for="test-company">Company (optional)</label>
+              <input type="text" id="test-company" value="Acme Cloud" />
+            </div>
+            <div class="field">
+              <label for="test-role">Role Title (optional)</label>
+              <input type="text" id="test-role" value="Senior Frontend Engineer" />
+            </div>
+          </div>
+          <div class="actions-row" style="margin-top: 12px;">
+            <button class="btn btn-secondary" id="btn-test-ai">Generate Preview Answer</button>
+          </div>
+          <div class="ai-preview-box" id="test-ai-output" style="display: none;"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: EXTENSION SETUP -->
+      <section class="view" id="view-setup">
+        <div class="page-header">
+          <div>
+            <h1>Chrome Extension Setup</h1>
+            <p>Load the unpacked ApplyPilot extension into Chrome, Edge, or Brave in 30 seconds.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>1. Load Unpacked Extension</h2>
+          </div>
+          <ol style="margin: 0; padding-left: 20px; color: var(--ink-muted); line-height: 1.9;">
+            <li>Open <span class="mono">chrome://extensions</span> in your browser.</li>
+            <li>Toggle <strong>Developer mode</strong> ON (top-right corner).</li>
+            <li>Click <strong>Load unpacked</strong> and select the <span class="mono">extension/</span> folder inside this project.</li>
+            <li>Pin <strong>ApplyPilot</strong> to your toolbar and visit Indeed, FlexJobs, Greenhouse, Lever, or the <a href="/demo.html" target="_blank">Demo Form</a>.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>2. Supported Platforms &amp; Behavior</h2>
+          </div>
+          <ul style="margin: 0; padding-left: 20px; color: var(--ink-muted); line-height: 1.9;">
+            <li><strong>Indeed SmartApply</strong> (<span class="mono">indeed.com</span>, <span class="mono">smartapply.indeed.com</span>) — fills contact, resume, and screening steps; clicks Continue between steps.</li>
+            <li><strong>FlexJobs</strong> (<span class="mono">flexjobs.com</span>) — fills application forms and tracks external ATS applications.</li>
+            <li><strong>Greenhouse, Lever, Ashby, Workday, SmartRecruiters, Workable, iCIMS</strong> — heuristic label/ARIA matcher + React/Vue-safe input events + automatic resume attachment.</li>
+            <li><strong>Safety Pauses</strong> — automatically halts and alerts you whenever a CAPTCHA/Turnstile check or an unanswerable required question appears.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add Application Modal -->
+  <div class="modal-backdrop" id="app-modal">
+    <div class="modal">
+      <div class="card-header">
+        <h2>Log Job Application</h2>
+        <button class="btn btn-secondary btn-sm" id="btn-close-modal">&times;</button>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label for="m-company">Company</label><input type="text" id="m-company" placeholder="e.g. Stripe" /></div>
+        <div class="field"><label for="m-role">Role</label><input type="text" id="m-role" placeholder="e.g. Full Stack Engineer" /></div>
+        <div class="field">
+          <label for="m-platform">Platform</label>
+          <select id="m-platform">
+            <option value="Indeed">Indeed</option>
+            <option value="FlexJobs">FlexJobs</option>
+            <option value="Greenhouse">Greenhouse</option>
+            <option value="Lever">Lever</option>
+            <option value="Workday">Workday</option>
+            <option value="Ashby">Ashby</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="m-status">Status</label>
+          <select id="m-status">
+            <option value="Applied">Applied</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Paused">Paused</option>
+            <option value="Interview">Interview</option>
+            <option value="Offer">Offer</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+        <div class="field full"><label for="m-url">Job URL</label><input type="url" id="m-url" placeholder="https://..." /></div>
+        <div class="field full"><label for="m-notes">Notes</label><textarea id="m-notes" placeholder="Optional notes..."></textarea></div>
+      </div>
+      <div class="actions-row" style="margin-top: 16px; justify-content: flex-end;">
+        <button class="btn btn-secondary" id="btn-cancel-modal">Cancel</button>
+        <button class="btn btn-primary" id="btn-save-modal">Save Application</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toasts"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

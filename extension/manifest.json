@@ -1,0 +1,67 @@
+{
+  "manifest_version": 3,
+  "name": "ApplyPilot — Job Application Autofill & Auto-Advance",
+  "version": "1.0.0",
+  "description": "Autofill job applications and auto-advance multi-step forms on Indeed, FlexJobs, Greenhouse, Lever, Workday, and more.",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "http://localhost:3847/*",
+    "http://127.0.0.1:3847/*",
+    "*://*.indeed.com/*",
+    "*://*.flexjobs.com/*",
+    "*://*.greenhouse.io/*",
+    "*://*.lever.co/*",
+    "*://*.ashbyhq.com/*",
+    "*://*.myworkdayjobs.com/*",
+    "*://*.smartrecruiters.com/*",
+    "*://*.workable.com/*",
+    "*://*.icims.com/*"
+  ],
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://localhost:3847/demo.html*",
+        "http://127.0.0.1:3847/demo.html*",
+        "*://*.indeed.com/*",
+        "*://*.flexjobs.com/*",
+        "*://*.greenhouse.io/*",
+        "*://*.lever.co/*",
+        "*://*.ashbyhq.com/*",
+        "*://*.myworkdayjobs.com/*",
+        "*://*.smartrecruiters.com/*",
+        "*://*.workable.com/*",
+        "*://*.icims.com/*"
+      ],
+      "css": [
+        "content/hud.css"
+      ],
+      "js": [
+        "content/captcha-detector.js",
+        "content/platform-adapters.js",
+        "content/field-matcher.js",
+        "content/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

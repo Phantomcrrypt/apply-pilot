@@ -1,0 +1,113 @@
+body {
+  margin: 0;
+  width: 290px;
+  background: #f6f5f1;
+  color: #17171a;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif;
+  font-size: 13px;
+}
+
+.popup {
+  padding: 14px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.mark {
+  background: #0f766e;
+  color: #fff;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 11px;
+}
+
+.pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e5e3dc;
+  color: #5c5c66;
+}
+
+.pill.online {
+  background: #e9f7ef;
+  color: #15803d;
+}
+
+.pill.offline {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.info-box {
+  background: #ffffff;
+  border: 1px solid #e5e3dc;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.label {
+  font-size: 11px;
+  color: #8b8b96;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.value {
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 7px;
+  border: 1px solid #d4d1c7;
+  background: #ffffff;
+  color: #17171a;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: #faf9f6;
+}
+
+.btn.primary {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #ffffff;
+}
+
+.btn.primary:hover {
+  background: #0d635d;
+}
+
+.footer {
+  margin-top: 12px;
+  font-size: 11.5px;
+  color: #5c5c66;
+  line-height: 1.4;
+}

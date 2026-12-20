@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ApplyPilot</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="popup">
+    <div class="header">
+      <div class="brand"><span class="mark">AP</span> ApplyPilot</div>
+      <span class="pill" id="conn-pill">Checking...</span>
+    </div>
+
+    <div class="info-box">
+      <div class="label">Current Page</div>
+      <div class="value" id="page-platform">Detecting...</div>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" id="btn-auto">Auto-Apply &amp; Advance</button>
+      <button class="btn" id="btn-fill">Fill Current Step Only</button>
+      <button class="btn" id="btn-dashboard">Open Web Dashboard &nearr;</button>
+    </div>
+
+    <div class="footer" id="footer-msg">Stops automatically on CAPTCHAs and unknown required fields.</div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

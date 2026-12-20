@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Senior Full-Stack Engineer at Acme Cloud — Demo Application</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    .demo-wrap {
+      max-width: 680px;
+      margin: 40px auto;
+      padding: 0 20px 64px;
+    }
+    .step-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .step-pill {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+    .step-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .step-panel { display: none; }
+    .step-panel.active { display: block; }
+    .captcha-sim {
+      margin-top: 16px;
+      padding: 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-wrap">
+    <div class="page-header" style="margin-bottom: 16px;">
+      <div>
+        <span class="badge badge-platform" style="margin-bottom: 6px;">Acme Cloud &middot; Remote</span>
+        <h1>Senior Full-Stack Engineer</h1>
+        <p>Multi-step practice portal for testing the ApplyPilot Chrome extension.</p>
+      </div>
+      <a href="/" class="btn btn-secondary btn-sm">&larr; Dashboard</a>
+    </div>
+
+    <div class="step-bar">
+      <div class="step-pill active" id="pill-1">1. Contact &amp; Resume</div>
+      <div class="step-pill" id="pill-2">2. Screening Questions</div>
+      <div class="step-pill" id="pill-3">3. Custom &amp; Submit</div>
+    </div>
+
+    <form id="demo-form" class="card">
+      <!-- STEP 1 -->
+      <div class="step-panel active" data-step="1">
+        <div class="card-header"><h2>Contact Information</h2></div>
+        <div class="form-grid">
+          <div class="field"><label for="first_name">First Name *</label><input type="text" id="first_name" name="first_name" required /></div>
+          <div class="field"><label for="last_name">Last Name *</label><input type="text" id="last_name" name="last_name" required /></div>
+          <div class="field"><label for="email">Email Address *</label><input type="email" id="email" name="email" required /></div>
+          <div class="field"><label for="phone">Phone Number *</label><input type="tel" id="phone" name="phone" required /></div>
+          <div class="field"><label for="linkedin">LinkedIn Profile</label><input type="url" id="linkedin" name="linkedin" /></div>
+          <div class="field"><label for="github">GitHub URL</label><input type="url" id="github" name="github" /></div>
+          <div class="field full"><label for="resume">Upload Resume (PDF/DOCX)</label><input type="file" id="resume" name="resume" accept=".pdf,.doc,.docx" /></div>
+        </div>
+        <div class="actions-row" style="margin-top: 20px; justify-content: flex-end;">
+          <button type="button" class="btn btn-primary" id="btn-next-1">Continue</button>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="step-panel" data-step="2">
+        <div class="card-header"><h2>Screening Questions</h2></div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="years_exp">Years of Experience *</label>
+            <input type="text" id="years_exp" name="years_of_experience" required />
+          </div>
+          <div class="field">
+            <label for="salary">Desired Salary *</label>
+            <input type="text" id="salary" name="desired_salary" required />
+          </div>
+          <div class="field">
+            <label for="work_auth">Are you legally authorized to work? *</label>
+            <select id="work_auth" name="work_authorization" required>
+              <option value="">Select...</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sponsorship">Will you require visa sponsorship? *</label>
+            <select id="sponsorship" name="requires_sponsorship" required>
+              <option value="">Select...</option>
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions-row" style="margin-top: 20px; justify-content: space-between;">
+          <button type="button" class="btn btn-secondary" id="btn-back-2">Back</button>
+          <button type="button" class="btn btn-primary" id="btn-next-2">Continue</button>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="step-panel" data-step="3">
+        <div class="card-header"><h2>Additional Questions &amp; Review</h2></div>
+        <div class="form-grid">
+          <div class="field full">
+            <label for="why_looking">Why are you looking for a new role? *</label>
+            <textarea id="why_looking" name="why_looking" required></textarea>
+          </div>
+          <div class="field full">
+            <label for="custom_q">Describe a technical challenge you solved recently</label>
+            <textarea id="custom_q" name="technical_challenge"></textarea>
+          </div>
+        </div>
+
+        <div class="captcha-sim" id="sim-captcha-box" style="display: none;">
+          <label style="display: flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 500;">
+            <input type="checkbox" id="sim-captcha-check" />
+            I am not a robot (Simulated CAPTCHA)
+          </label>
+          <span class="mono" style="color: var(--ink-faint);">reCAPTCHA demo</span>
+        </div>
+
+        <div class="actions-row" style="margin-top: 20px; justify-content: space-between;">
+          <div class="actions-row">
+            <button type="button" class="btn btn-secondary" id="btn-back-3">Back</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-captcha">Toggle Simulated CAPTCHA</button>
+          </div>
+          <button type="submit" class="btn btn-primary" id="btn-submit-app">Submit Application</button>
+        </div>
+      </div>
+    </form>
+
+    <div class="card" id="submitted-card" style="display: none; text-align: center; padding: 36px;">
+      <h2 style="color: var(--success); margin-bottom: 8px;">Application Submitted!</h2>
+      <p style="color: var(--ink-muted);">Your demo application was submitted. Check the ApplyPilot dashboard to see it logged.</p>
+      <div class="actions-row" style="justify-content: center; margin-top: 16px;">
+        <button class="btn btn-secondary" onclick="location.reload()">Reset Demo</button>
+        <a href="/" class="btn btn-primary">View in Dashboard</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentStep = 1;
+    function setStep(n) {
+      currentStep = n;
+      document.querySelectorAll('.step-panel').forEach((p) => p.classList.toggle('active', Number(p.dataset.step) === n));
+      [1, 2, 3].forEach((i) => document.getElementById('pill-' + i).classList.toggle('active', i === n));
+    }
+    document.getElementById('btn-next-1').addEventListener('click', () => setStep(2));
+    document.getElementById('btn-back-2').addEventListener('click', () => setStep(1));
+    document.getElementById('btn-next-2').addEventListener('click', () => setStep(3));
+    document.getElementById('btn-back-3').addEventListener('click', () => setStep(2));
+
+    document.getElementById('btn-toggle-captcha').addEventListener('click', () => {
+      const box = document.getElementById('sim-captcha-box');
+      const showing = box.style.display === 'none';
+      box.style.display = showing ? 'flex' : 'none';
+      box.classList.toggle('g-recaptcha', showing);
+    });
+
+    document.getElementById('demo-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('demo-form').style.display = 'none';
+      document.getElementById('submitted-card').style.display = 'block';
+    });
+  </script>
+</body>
+</html>
