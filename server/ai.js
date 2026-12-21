@@ -145,7 +145,7 @@ function buildPrompt({ question, fieldType, options, jobContext, profile, aiSett
 }
 
 async function callGemini({ prompt, apiKey, model }) {
-  const chosenModel = model || 'gemini-2.5-flash';
+  const chosenModel = model || 'gemini-3.5-flash-lite';
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(chosenModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
   const res = await fetch(url, {

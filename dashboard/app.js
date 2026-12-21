@@ -378,7 +378,7 @@ function renderSettings() {
   $('s-stepDelayMs').value = s.automation.stepDelayMs ?? 1200;
 
   $('s-ai-provider').value = s.ai.provider || 'none';
-  $('s-ai-model').value = s.ai.model || 'gemini-2.5-flash';
+  $('s-ai-model').value = s.ai.model || 'gemini-3.5-flash-lite';
   $('s-ai-apiKey').value = s.ai.apiKey || '';
   $('s-ai-tone').value = s.ai.tone || '';
   $('s-ai-maxWords').value = s.ai.maxWords ?? 120;
@@ -551,7 +551,7 @@ $('resume-input').addEventListener('change', (e) => handleResumeFile(e.target.fi
 $('s-ai-provider').addEventListener('change', (e) => {
   const modelInput = $('s-ai-model');
   if (e.target.value === 'gemini' && (!modelInput.value || modelInput.value.startsWith('gpt-'))) {
-    modelInput.value = 'gemini-2.5-flash';
+    modelInput.value = 'gemini-3.5-flash-lite';
   } else if (e.target.value === 'openai' && (!modelInput.value || modelInput.value.startsWith('gemini'))) {
     modelInput.value = 'gpt-4o-mini';
   }

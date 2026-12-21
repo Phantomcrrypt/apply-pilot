@@ -82,7 +82,7 @@ const DEFAULT_SETTINGS = {
   ai: {
     provider: 'none', // 'none' | 'gemini' | 'openai'
     apiKey: '',
-    model: 'gemini-2.5-flash',
+    model: 'gemini-3.5-flash-lite',
     tone: 'concise, professional, and specific to my experience',
     maxWords: 120,
   },
