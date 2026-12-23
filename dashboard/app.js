@@ -308,11 +308,17 @@ async function saveProfile() {
   toast('Profile saved and ready for extension sync');
 }
 
+function switchView(view) {
+  document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === view));
+  document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${view}`));
+}
+
 // Resume View
 function renderResume() {
   const container = $('resume-status');
   if (!state.resume) {
     container.innerHTML = '';
+    $('resume-parse-result').innerHTML = '';
     return;
   }
   const kb = Math.max(1, Math.round((state.resume.size || 0) / 1024));
@@ -322,9 +328,13 @@ function renderResume() {
         <strong>${escapeHtml(state.resume.filename)}</strong>
         <div class="card-subtitle">${kb} KB &middot; Uploaded ${new Date(state.resume.uploadedAt).toLocaleString()}</div>
       </div>
-      <button class="btn btn-danger btn-sm" id="btn-delete-resume">Remove</button>
+      <div class="actions-row">
+        <button class="btn btn-primary btn-sm" id="btn-parse-resume">Parse &amp; Auto-Fill Profile</button>
+        <button class="btn btn-danger btn-sm" id="btn-delete-resume">Remove</button>
+      </div>
     </div>
   `;
+  $('btn-parse-resume').addEventListener('click', (e) => parseStoredResume(e.currentTarget));
   $('btn-delete-resume').addEventListener('click', async () => {
     try {
       await api('/api/resume', { method: 'DELETE' });
@@ -335,6 +345,64 @@ function renderResume() {
       toast(err.message, true);
     }
   });
+}
+
+async function parseStoredResume(buttonEl) {
+  if (!state.resume) {
+    toast('Upload a resume on the Resume File tab first', true);
+    switchView('resume');
+    return;
+  }
+  const prevText = buttonEl ? buttonEl.textContent : '';
+  if (buttonEl) {
+    buttonEl.disabled = true;
+    buttonEl.textContent = 'Parsing resume...';
+  }
+  try {
+    const data = await api('/api/resume/parse', {
+      method: 'POST',
+      body: JSON.stringify({ applyToProfile: true }),
+    });
+    if (data.profile) {
+      state.profile = data.profile;
+      renderProfile();
+    }
+    const p = data.parsed || {};
+    const fullName = `${p.personal?.firstName || ''} ${p.personal?.lastName || ''}`.trim() || 'Not detected';
+    const sourceLabel =
+      data.source === 'gemini' ? 'Gemini AI' : data.source === 'openai' ? 'OpenAI' : 'Local Parser';
+    const skillsCount = (p.professional?.skills || []).length;
+    const expCount = (p.experience || []).length;
+    const warningsHtml =
+      Array.isArray(data.warnings) && data.warnings.length > 0
+        ? `<div style="margin-top: 8px; color: var(--warning); font-size: 12px;">${data.warnings.map(escapeHtml).join(' ')}</div>`
+        : '';
+
+    $('resume-parse-result').innerHTML = `
+      <div class="sub-item" style="margin-top: 14px;">
+        <div class="sub-item-head">
+          <span class="sub-item-title">Profile Auto-Filled via ${sourceLabel}</span>
+          <button class="btn btn-secondary btn-sm" id="btn-go-profile">Review Profile &rarr;</button>
+        </div>
+        <div style="font-size: 12.5px; color: var(--ink-muted); line-height: 1.7;">
+          <strong>Name:</strong> ${escapeHtml(fullName)} &middot;
+          <strong>Email:</strong> ${escapeHtml(p.personal?.email || '—')} &middot;
+          <strong>Title:</strong> ${escapeHtml(p.professional?.currentTitle || '—')}<br />
+          <strong>Extracted:</strong> ${skillsCount} skill(s), ${expCount} work role(s)
+        </div>
+        ${warningsHtml}
+      </div>
+    `;
+    $('btn-go-profile').addEventListener('click', () => switchView('profile'));
+    toast(`Profile auto-filled from resume (${sourceLabel})`);
+  } catch (err) {
+    toast(err.message, true);
+  } finally {
+    if (buttonEl) {
+      buttonEl.disabled = false;
+      buttonEl.textContent = prevText;
+    }
+  }
 }
 
 async function handleResumeFile(file) {
@@ -358,7 +426,7 @@ async function handleResumeFile(file) {
       });
       state.resume = data.resume;
       renderResume();
-      toast(`Uploaded ${file.name}`);
+      toast(`Uploaded ${file.name} — click "Parse & Auto-Fill Profile"`);
     } catch (err) {
       toast(err.message, true);
     }
@@ -466,6 +534,7 @@ $('btn-add-qa').addEventListener('click', () => {
   renderQaList();
 });
 
+$('btn-parse-from-resume').addEventListener('click', (e) => parseStoredResume(e.currentTarget));
 $('btn-save-profile').addEventListener('click', () => saveProfile().catch((e) => toast(e.message, true)));
 $('btn-save-settings').addEventListener('click', () => saveSettings().catch((e) => toast(e.message, true)));
 

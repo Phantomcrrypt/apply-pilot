@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Store } from './store.js';
 import { generateAnswer } from './ai.js';
+import { parseResume, mergeParsedIntoProfile } from './resume-parser.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DASHBOARD_DIR = path.resolve(__dirname, '../dashboard');
@@ -161,6 +162,26 @@ export function createServer({ store = new Store() } = {}) {
       if (req.method === 'DELETE' && pathname === '/api/resume') {
         await store.deleteResume();
         return sendJson(res, 200, { ok: true });
+      }
+      if (req.method === 'POST' && pathname === '/api/resume/parse') {
+        const body = await readJsonBody(req);
+        const resume = body.resume?.base64 ? body.resume : await store.getResume();
+        const settings = await store.getSettings();
+        const result = await parseResume({ resume, settings });
+
+        let profile = null;
+        if (body.applyToProfile !== false) {
+          const existing = await store.getProfile();
+          const merged = mergeParsedIntoProfile(existing, result.parsed);
+          profile = await store.saveProfile(merged);
+        }
+
+        return sendJson(res, 200, {
+          parsed: result.parsed,
+          profile,
+          source: result.source,
+          warnings: result.warnings,
+        });
       }
 
       // Settings

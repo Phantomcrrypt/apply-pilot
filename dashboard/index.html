@@ -135,6 +135,7 @@
             <p>This data syncs directly to the Chrome extension for autofilling forms on Indeed, FlexJobs, Greenhouse, Lever, and more.</p>
           </div>
           <div class="actions-row">
+            <button class="btn btn-secondary" id="btn-parse-from-resume">Parse from Resume</button>
             <button class="btn btn-secondary" id="btn-fill-sample">Load Sample Profile</button>
             <button class="btn btn-primary" id="btn-save-profile">Save Profile</button>
           </div>
@@ -239,18 +240,19 @@
       <section class="view" id="view-resume">
         <div class="page-header">
           <div>
-            <h1>Resume File</h1>
-            <p>Upload your PDF or DOCX resume once. The extension automatically attaches it to resume upload inputs.</p>
+            <h1>Resume File &amp; 1-Click Parser</h1>
+            <p>Upload your PDF, DOCX, or TXT resume once. Parse it in 1 click to auto-fill your profile, and let the extension attach it automatically.</p>
           </div>
         </div>
 
         <div class="card">
           <div class="dropzone" id="resume-dropzone">
             <strong>Click to choose a resume file</strong> or drag &amp; drop here
-            <p class="card-subtitle">Supports PDF, DOC, DOCX up to 10 MB. Stored locally in <span class="mono">server/data/db.json</span>.</p>
-            <input type="file" id="resume-input" accept=".pdf,.doc,.docx" hidden />
+            <p class="card-subtitle">Supports PDF, DOC, DOCX, TXT up to 10 MB. Uses Gemini/OpenAI when configured, or local extraction offline.</p>
+            <input type="file" id="resume-input" accept=".pdf,.doc,.docx,.txt" hidden />
           </div>
           <div id="resume-status"></div>
+          <div id="resume-parse-result"></div>
         </div>
       </section>
 
